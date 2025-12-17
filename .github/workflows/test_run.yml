@@ -1,0 +1,33 @@
+name: Test Email Server
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test_and_run:
+    runs-on: ubuntu-latest
+
+    services:
+      mailhog:
+        image: mailhog/mailhog
+        ports:
+          - 1025:1025
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ejecutar test de correo
+        run: |
+          pytest ./src/test.py
